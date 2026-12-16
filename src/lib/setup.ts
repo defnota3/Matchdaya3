@@ -2,6 +2,7 @@ import "server-only";
 import postgres from "postgres";
 import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { SCHEMA_SQL } from "./schema";
+import { envAny } from "./db";
 
 // Everything the owner would otherwise configure by hand happens here, once:
 // tables, secrets, and the 10-minute ingestion schedule (Supabase pg_cron + pg_net).
@@ -9,7 +10,7 @@ import { SCHEMA_SQL } from "./schema";
 export type Secrets = { cron_secret: string; auth_secret: string; passcode_hash: string | null };
 
 export function pgUrl() {
-  return process.env.POSTGRES_URL_NON_POOLING || process.env.POSTGRES_URL || process.env.DATABASE_URL || null;
+  return envAny(["POSTGRES_URL_NON_POOLING", "POSTGRES_URL", "DATABASE_URL"]) || null;
 }
 
 function appUrl() {

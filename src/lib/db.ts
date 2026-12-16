@@ -4,7 +4,11 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 // Names set by the Vercel ↔ Supabase integration vary by version; accept them all.
 const URL_NAMES = ["SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_URL"];
 const KEY_NAMES = ["SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_SECRET_KEY", "SUPABASE_SERVICE_KEY"];
-const first = (names: string[]) => names.map((n) => process.env[n]).find(Boolean);
+// Also match prefixed names, e.g. STORAGE_SUPABASE_URL when a connection name was set.
+export const envAny = (names: string[]) =>
+  names.map((n) => process.env[n]).find(Boolean) ??
+  Object.keys(process.env).filter((k) => names.some((n) => k.endsWith(`_${n}`))).map((k) => process.env[k]).find(Boolean);
+const first = envAny;
 
 let client: SupabaseClient | null = null;
 
