@@ -26,6 +26,7 @@ It is an editorial decision tool, not a news aggregator. The full original brief
 - Don't copy other creators' scripts, wording or personality (the brief cites @guapmotion as inspiration only).
 
 ## Cost rules
+Owner decision (2026-12-16): **no paid services**. Use free tiers only (DeepL Free for translation, football-data.org free for scores). Ask before proposing anything paid.
 Prefer free tiers. Before adding any paid service: explain why, list free alternatives, estimate monthly cost, list rate limits, and **get the owner's approval**. Keep the cost table in README.md current. Minimise AI calls (cache, only analyse stories above a score threshold, dedupe first).
 
 ## Security

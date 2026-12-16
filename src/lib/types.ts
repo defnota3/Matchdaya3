@@ -26,6 +26,8 @@ export type StoryRow = {
   editorial_override: boolean;
   status: "active" | "saved" | "dismissed" | "archived" | "in_production";
   is_sample: boolean;
+  original_language?: string | null;
+  headline_original?: string | null;
   articles?: ArticleRow[];
 };
 
@@ -35,6 +37,7 @@ export type ArticleRow = {
   source_id: string;
   url: string;
   title: string;
+  title_original?: string | null;
   published_at: string | null;
   fetched_at: string;
   sources?: { name: string; tier: number } | null;

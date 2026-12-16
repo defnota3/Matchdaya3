@@ -136,6 +136,11 @@ create table if not exists entity_images (
 alter table entity_images enable row level security;
 alter table stories add column if not exists speakers text[] not null default '{}';
 
+-- Translation: keep the original-language text alongside the English
+alter table stories add column if not exists original_language text;
+alter table stories add column if not exists headline_original text;
+alter table articles add column if not exists title_original text;
+
 -- Tell Supabase's API layer about new tables.
 notify pgrst, 'reload schema';
 `;

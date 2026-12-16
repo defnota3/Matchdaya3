@@ -34,7 +34,10 @@ export function StoryCard({ story, images = {}, onStatus, defaultOpen = false, c
             <ConfBadge c={story.confirmation} />
             <Trend t={story.trend} />
           </div>
-          <h3 className={`font-semibold leading-snug ${compact ? "text-sm" : "text-[15px]"}`}>{story.headline}</h3>
+          <h3 className={`font-semibold leading-snug ${compact ? "text-sm" : "text-[15px]"}`}>
+            {story.headline}
+            {story.original_language && <span className="ml-1.5 rounded bg-panel-2 px-1 py-0.5 align-middle text-[10px] font-bold uppercase text-muted ring-1 ring-line" title={story.headline_original ? "Translated to English" : "Not yet translated"}>{story.headline_original ? `${story.original_language} → EN` : story.original_language}</span>}
+          </h3>
           {faces.length > 0 && (
             <div className="mt-1.5 flex items-center gap-2">
               <div className="flex -space-x-2">{faces.slice(0, 4).map((p) => <Avatar key={p} name={p} img={images[p]} />)}</div>
@@ -55,6 +58,7 @@ export function StoryCard({ story, images = {}, onStatus, defaultOpen = false, c
         <div className="space-y-4 border-t border-line p-3 text-sm">
           {story.image_url && <img src={story.image_url} alt="" className="max-h-56 w-full rounded-md object-cover" loading="lazy" />}
           {story.summary && <p className="text-text/90">{story.summary}</p>}
+          {story.headline_original && <p className="text-xs text-muted">Original ({story.original_language?.toUpperCase()}): <i>{story.headline_original}</i> · Translated by DeepL</p>}
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <h4 className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted">Why it scores {story.score}</h4>

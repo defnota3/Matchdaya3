@@ -15,7 +15,7 @@ Status legend: ✅ live in code · 🟡 in code, URL not yet verified from produ
 | Kicker | 1 | de | 🟡 | |
 
 Feeds could not be fetched from the development sandbox (network restricted), so all URLs are 🟡 until the first production run. The dashboard's **Source health** panel shows last success time and error for every source; fix or disable failing ones there and in `src/lib/sources.ts`.
-Non-English headlines are currently shown in their original language. Translation is planned with the AI layer (Phase 2).
+Non-English headlines and summaries are translated to English with **DeepL API Free** ($0, 500k chars/month; app stops at 450k). Originals are kept and shown under each story. Without `DEEPL_API_KEY`, stories show in their original language with a language tag.
 
 ## Planned integrations
 | Integration | Purpose | Cost | Key needed | Status |

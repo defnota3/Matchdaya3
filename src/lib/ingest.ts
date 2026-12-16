@@ -7,6 +7,7 @@ import { findMatch } from "./dedupe";
 import { scoreStory } from "./score";
 import { CLUBS } from "./taxonomy";
 import { ensureEntityImages } from "./images";
+import { toEnglish } from "./translate";
 import type { StoryRow } from "./types";
 
 const MAX_ITEM_AGE_H = 72;
@@ -51,6 +52,18 @@ export async function runIngest(): Promise<IngestReport> {
     data?.forEach((d) => existing.add(d.url));
   }
   const fresh = candidates.filter((c) => !existing.has(c.it.link) && (existing.add(c.it.link), true));
+  // Translate non-English headlines + summaries to English (originals kept).
+  const foreign = fresh.filter((f) => f.src.language !== "en");
+  const originals = new Map<FeedItem, { title: string; lang: string }>();
+  for (let i = 0; i < foreign.length; i += 25) {
+    const batch = foreign.slice(i, i + 25);
+    const out = await toEnglish(batch.flatMap(({ it }) => [it.title, it.summary.slice(0, 300)]));
+    batch.forEach(({ it, src }, j) => {
+      const title = out[j * 2], summary = out[j * 2 + 1];
+      if (title) { originals.set(it, { title: it.title, lang: src.language }); it.title = title; }
+      if (summary) it.summary = summary;
+    });
+  }
   fresh.sort((a, b) => (a.it.publishedAt ?? "").localeCompare(b.it.publishedAt ?? ""));
 
   // Recent stories for clustering
@@ -80,7 +93,8 @@ export async function runIngest(): Promise<IngestReport> {
       if (src.tier < story.best_tier) { story.best_tier = src.tier; story.headline = it.title; story.summary = it.summary; }
     } else {
       const { data: created, error } = await sb.from("stories").insert({
-        headline: it.title, summary: it.summary, image_url: it.imageUrl, competitions: c.competitions, clubs: c.clubs,
+        headline: it.title, summary: it.summary, image_url: it.imageUrl,
+        original_language: originals.get(it)?.lang ?? (src.language === "en" ? null : src.language), headline_original: originals.get(it)?.title ?? null, competitions: c.competitions, clubs: c.clubs,
         people: c.people, speakers: c.speakers, labels: c.labels, category: c.category, confirmation: c.confirmation, best_tier: src.tier,
         first_seen_at: it.publishedAt ?? new Date().toISOString(), last_updated_at: new Date().toISOString(),
       }).select("*").single();
@@ -89,7 +103,7 @@ export async function runIngest(): Promise<IngestReport> {
       stories.push(story);
       newStories++;
     }
-    await sb.from("articles").insert({ story_id: story.id, source_id: src.id, url: it.link, title: it.title, summary: it.summary, image_url: it.imageUrl, published_at: it.publishedAt, language: src.language });
+    await sb.from("articles").insert({ story_id: story.id, source_id: src.id, url: it.link, title: it.title, title_original: originals.get(it)?.title ?? null, summary: it.summary, image_url: it.imageUrl, published_at: it.publishedAt, language: src.language });
     touched.set(story.id, story);
     outletsByStory.set(story.id, (outletsByStory.get(story.id) ?? new Set()).add(src.name));
   }

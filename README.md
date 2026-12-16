@@ -14,6 +14,8 @@ See **ROADMAP.md** for progress, **EDITORIAL.md** for the scoring model, **SOURC
 
 **Optional — live scores (2 min):** register free at football-data.org, copy the API token from the email, and add it in Vercel → Settings → Environment Variables as `FOOTBALL_DATA_API_KEY`, then Redeploy.
 
+**Optional — English translation (free):** sign up for DeepL API Free (deepl.com/pro-api, choose Free), copy the key from your account page, add it in Vercel as `DEEPL_API_KEY`, then Redeploy.
+
 That's it. On first visit the app automatically:
 - creates its database tables (`src/lib/schema.ts`),
 - generates its own secret keys (stored in the database, never shown or typed),
@@ -38,5 +40,6 @@ Trigger ingestion locally: `curl -H "Authorization: Bearer $CRON_SECRET" localho
 | RSS feeds | Public | $0 |
 | **Phase 1 total** | | **$0** |
 | Later, needs your approval: Anthropic API (AI analysis/scripts) | pay-as-you-go | ~$5–20 |
+| DeepL translation | API Free (500k chars/mo, capped at 450k) | $0 |
 | Later: Resend email | Free 3,000/mo | $0 |
 | Later, optional: API-Football Pro | | ~$19 |

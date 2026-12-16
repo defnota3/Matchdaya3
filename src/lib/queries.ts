@@ -29,7 +29,7 @@ export async function getDashboardData(): Promise<DashboardData> {
     const sb = db();
     const since = new Date(Date.now() - 72 * 3600e3).toISOString();
     const [stories, sources, run, sched] = await Promise.all([
-      sb.from("stories").select("*, articles(id, story_id, source_id, url, title, published_at, fetched_at, sources(name, tier))")
+      sb.from("stories").select("*, articles(id, story_id, source_id, url, title, title_original, published_at, fetched_at, sources(name, tier))")
         .in("status", ["active", "saved", "in_production"]).gte("last_updated_at", since).order("score", { ascending: false }).limit(300),
       sb.from("sources").select("*").order("tier"),
       sb.from("ingest_runs").select("started_at, finished_at, new_stories, sources_failed").order("id", { ascending: false }).limit(1).maybeSingle(),

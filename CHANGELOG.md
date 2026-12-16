@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-16 — English translation
+- Non-English headlines/summaries translated by DeepL API Free before classification; originals kept and shown; monthly cap 450k chars.
+- "Fetch news now" button, scheduler status, page-level passcode check.
+
 ## 2026-12-16 — Photos, speakers, setup diagnostics
 - Story cards show the article photo plus headshots/crests (Wikipedia/Wikimedia, cached monthly, linked to source & licence).
 - Detects who is speaking in a headline ("X says…", "X: '…'", "'…' – X") and highlights them.
