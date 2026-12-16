@@ -1,0 +1,26 @@
+# Runs news ingestion every 30 minutes, 24/7, on GitHub's servers. GitHub bills each run as
+# at least 1 minute: 48 runs/day ≈ 1,440 min/month, inside the 2,000 free minutes for private repos.
+# For faster updates, add a free cron-job.org job (see README) — this stays as a backup.
+# Needs repo secrets: APP_URL (e.g. https://matchday-a3.vercel.app) and CRON_SECRET.
+name: Ingest news
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch: {}
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Trigger ingestion
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          for i in 1 2 3; do
+            code=$(curl -s -o out.json -w "%{http_code}" -H "Authorization: Bearer $CRON_SECRET" "$APP_URL/api/cron/ingest")
+            cat out.json; echo
+            [ "$code" = "200" ] && exit 0
+            sleep $((i * 20))
+          done
+          exit 1

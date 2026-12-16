@@ -1,26 +1,26 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-ink: #0a0b0d;
+  --color-panel: #121418;
+  --color-panel-2: #181b21;
+  --color-line: #262a32;
+  --color-text: #eceef2;
+  --color-muted: #8b93a3;
+  --color-accent: #c6ff3d;   /* Matchday A3 signature: electric lime */
+  --color-live: #ff4757;     /* breaking / urgent */
+  --color-warn: #ffb020;     /* developing / rumour */
+  --color-ok: #2ed47a;       /* confirmed */
+  --color-info: #4da3ff;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-barlow), var(--font-inter), sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+html { color-scheme: dark; }
+body { background: var(--color-ink); color: var(--color-text); }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
+@keyframes ticker-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.ticker-in { animation: ticker-in .35s ease-out; }
+@keyframes pulse-dot { 0%,100% { opacity: 1 } 50% { opacity: .35 } }
+.pulse-dot { animation: pulse-dot 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .ticker-in, .pulse-dot { animation: none; } }

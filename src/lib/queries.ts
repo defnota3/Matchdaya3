@@ -1,0 +1,36 @@
+import "server-only";
+import { db, dbConfigured } from "./db";
+import { SAMPLE_STORIES } from "./sample";
+import { SOURCES } from "./sources";
+import type { SourceRow, StoryRow } from "./types";
+
+export type DashboardData = {
+  mode: "live" | "sample" | "error";
+  error?: string;
+  stories: StoryRow[];
+  sources: SourceRow[];
+  lastRun: { started_at: string; finished_at: string | null; new_stories: number | null; sources_failed: number | null } | null;
+};
+
+export async function getDashboardData(): Promise<DashboardData> {
+  if (!dbConfigured()) {
+    return {
+      mode: "sample", stories: SAMPLE_STORIES, lastRun: null,
+      sources: SOURCES.map((s) => ({ ...s, enabled: true, last_attempt_at: null, last_success_at: null, last_error: "Database not configured", consecutive_failures: 0, last_item_count: null })),
+    };
+  }
+  try {
+    const sb = db();
+    const since = new Date(Date.now() - 72 * 3600e3).toISOString();
+    const [stories, sources, run] = await Promise.all([
+      sb.from("stories").select("*, articles(id, story_id, source_id, url, title, published_at, fetched_at, sources(name, tier))")
+        .in("status", ["active", "saved", "in_production"]).gte("last_updated_at", since).order("score", { ascending: false }).limit(300),
+      sb.from("sources").select("*").order("tier"),
+      sb.from("ingest_runs").select("started_at, finished_at, new_stories, sources_failed").order("id", { ascending: false }).limit(1).maybeSingle(),
+    ]);
+    if (stories.error) throw stories.error;
+    return { mode: "live", stories: (stories.data ?? []) as StoryRow[], sources: (sources.data ?? []) as SourceRow[], lastRun: run.data };
+  } catch (e) {
+    return { mode: "error", error: e instanceof Error ? e.message : String(e), stories: [], sources: [], lastRun: null };
+  }
+}
