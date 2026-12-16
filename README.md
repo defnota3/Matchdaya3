@@ -1,49 +1,38 @@
 # Matchday A3 Newsroom
 
-Private editorial command center for the Matchday A3 football TikTok brand. It pulls football news from trusted outlets every 10–30 minutes, groups duplicate reports, labels what's confirmed vs rumour, scores each story for content potential, and shows you the 2–3 videos to make today.
+Private editorial command center for the Matchday A3 football TikTok brand. It pulls football news from trusted outlets every 10 minutes, groups duplicate reports, labels what's confirmed vs rumour, scores each story for content potential, and shows you the 2–3 videos to make today.
 
 See **ROADMAP.md** for progress, **EDITORIAL.md** for the scoring model, **SOURCES.md** for data sources.
 
-## Setup (about 20 minutes, all free)
+## Setup — 3 steps, no keys to copy
 
-### 1. Database — Supabase
-1. Create a free project at supabase.com.
-2. Open **SQL Editor**, paste `supabase/migrations/0001_init.sql`, run it.
-3. **Project Settings → API**: copy the Project URL and the `service_role` key.
+1. **GitHub:** create a private repo named `matchday-a3` (github.com/new). Claude pushes the code.
+2. **Vercel:** at vercel.com/new, sign in with GitHub, import `matchday-a3`, click **Deploy**.
+   Then in the project: **Storage → Create → Supabase** (free), connect it to the project, and **Redeploy**.
+   Vercel creates the Supabase account/database and fills in every setting automatically.
+3. **Open your site** and choose your passcode. Do this right after deploying — the first person to open the site sets the passcode.
 
-### 2. Hosting — Vercel
-1. Import this GitHub repo at vercel.com/new.
-2. Add environment variables (Settings → Environment Variables):
-   - `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`
-   - `CRON_SECRET` — a long random string
-   - `DASHBOARD_PASSWORD` — your login passcode
-   - `AUTH_SECRET` — another long random string
-3. Deploy. Note your URL, e.g. `https://matchday-a3.vercel.app`.
-
-### 3. Automatic updates (site can be closed)
-**a. GitHub Actions — every 30 min (backup, free):** Repo → Settings → Secrets and variables → Actions → add `APP_URL` (your Vercel URL) and `CRON_SECRET` (same value as Vercel). Then Actions → **Ingest news** → **Run workflow** to fetch the first batch.
-
-**b. cron-job.org — every 10 min (recommended, free):** create a job for `https://YOUR-APP/api/cron/ingest`, schedule every 10 minutes, and under Advanced add the header `Authorization: Bearer YOUR_CRON_SECRET`.
-
-Open the site and check **Source health**.
+That's it. On first visit the app automatically:
+- creates its database tables (`src/lib/schema.ts`),
+- generates its own secret keys (stored in the database, never shown or typed),
+- schedules itself to fetch news **every 10 minutes**, 24/7, inside Supabase (pg_cron) — no browser, computer or Claude chat needed.
 
 ### Local development
 ```bash
-cp .env.example .env.local   # fill in values
+cp .env.example .env.local   # optional — see comments inside
 npm install
 npm run dev                  # http://localhost:3000
 npm test
 ```
 Without Supabase values the dashboard runs in clearly labelled **sample-data mode**.
-Trigger ingestion locally: `curl -H "Authorization: Bearer $CRON_SECRET" localhost:3000/api/cron/ingest`
+Trigger ingestion locally: `curl -H "Authorization: Bearer $CRON_SECRET" localhost:3000/api/cron/ingest` (set `CRON_SECRET` in `.env.local`)
 
 ## Estimated monthly cost
 | Item | Plan | Cost |
 |---|---|---|
 | Vercel | Hobby | $0 |
 | Supabase | Free (500 MB DB) | $0 |
-| GitHub Actions scheduler | ~1,440 of 2,000 free min/mo (private repo) | $0 |
-| cron-job.org | Free | $0 |
+| Scheduler | Supabase pg_cron (built in) | $0 |
 | RSS feeds | Public | $0 |
 | **Phase 1 total** | | **$0** |
 | Later, needs your approval: Anthropic API (AI analysis/scripts) | pay-as-you-go | ~$5–20 |

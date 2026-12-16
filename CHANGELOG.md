@@ -1,10 +1,16 @@
 # Changelog
 
+## 2026-12-16 — Zero-config setup
+- App now sets itself up: creates tables, generates secrets, and schedules 10-minute news updates in Supabase (pg_cron).
+- First visit asks the owner to choose a passcode (hashed); no environment variables to enter by hand.
+- Removed GitHub Actions / Vercel cron schedulers and manual SQL step.
+- Tested against Postgres 16: setup, concurrent first visits, passcode claim protection, login, cron auth.
+
 ## 2026-12-16 — Phase 1 foundation
 - Next.js + TypeScript + Tailwind project, Supabase schema with row-level security.
 - News ingestion pipeline: 14 RSS feeds (EN/ES/IT/FR/DE), retries, per-source health tracking, ingest run log.
 - Classification (competitions, clubs, watchlist players, labels, confirmation status), story dedupe, editorial scoring with reasons.
 - Newsroom dashboard: status strip, Record Today lineup, Overnight, Newsdesk tabs + league filters + search, Trending, Player watch, Source health, revolving ticker.
-- Owner passcode login, cron secret, GitHub Actions 30-minute scheduler (cron-job.org recommended for 10-minute updates).
+- Owner passcode login, cron secret.
 - 12 unit tests (parser, classifier, dedupe, scoring, PT overnight window).
 - Not yet verified: live feed fetching from production (sandbox network blocked the feeds).

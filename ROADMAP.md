@@ -5,12 +5,15 @@ Legend: [x] done & tested · [~] built, needs production test · [ ] to do
 ## Architecture (decided)
 - **Vercel** hosts the Next.js app (free Hobby plan).
 - **Supabase Postgres** stores sources, stories, articles, runs, watchlist, settings (free tier: 500 MB).
-- **cron-job.org** (every 10 min) and **GitHub Actions** (every 30 min, backup) call `/api/cron/ingest`, 24/7 — keeps the newsroom updating with the site closed. (Vercel Hobby crons only run once a day; a daily Vercel cron is kept as backup.)
+- **Supabase pg_cron + pg_net** call `/api/cron/ingest` every 10 min, 24/7 — scheduled automatically by the app on first run (`src/lib/setup.ts`). Keeps the newsroom updating with the site closed.
+- **Self-setup:** tables, secrets and schedule are created by the app; the owner only sets a passcode. Vercel's Supabase integration supplies the connection settings.
 - No Claude conversation, browser tab or personal computer needs to be on.
 
 ## Phase 1 — Newsroom foundation
 - [x] Project docs (CLAUDE, README, ROADMAP, SOURCES, EDITORIAL, CHANGELOG, .env.example)
-- [x] Database schema with RLS (`supabase/migrations/0001_init.sql`)
+- [x] Database schema with RLS, applied automatically (`src/lib/schema.ts`) — tested on Postgres 16
+- [x] First-run passcode setup, auto-generated secrets, setup race lock — tested
+- [~] Auto-scheduled 10-minute ingestion via pg_cron (needs Supabase to verify)
 - [x] RSS/Atom parser with retries + timeouts (unit-tested on sample feeds)
 - [~] Live ingestion from 14 feeds (needs first production run — sandbox could not reach the feeds)
 - [x] Entity detection: competitions, priority clubs, watchlist players
@@ -20,9 +23,9 @@ Legend: [x] done & tested · [~] built, needs production test · [ ] to do
 - [x] Dashboard: status strip (5 questions), Record Today lineup, Overnight, Newsdesk tabs, league filters, search, Trending, Player watch, Source health
 - [x] Revolving ticker: pause, prev/next, click-to-open, breaking/confirmed/developing flags, auto-refresh every 2 min
 - [x] Story actions: save, dismiss, archive, send to production, must-cover override
-- [x] Owner passcode login; cron endpoint secret
+- [x] Owner passcode login (scrypt-hashed); cron endpoint secret
 - [x] Mobile + desktop layout checked
-- [ ] **Owner setup:** Supabase project, Vercel deploy, GitHub secrets (see README)
+- [ ] **Owner setup:** GitHub repo, Vercel import + Supabase integration, choose passcode (see README)
 - [ ] Verify each feed in Source health; fix any failing URLs
 - [ ] Live scores in ticker + Upcoming matches in PT (football-data.org free key)
 

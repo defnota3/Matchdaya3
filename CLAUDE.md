@@ -31,12 +31,13 @@ Prefer free tiers. Before adding any paid service: explain why, list free altern
 ## Security
 - Secrets only in env vars (Vercel / `.env.local`). Never in client code or git. `.env.example` lists names only.
 - `SUPABASE_SERVICE_ROLE_KEY` is used only in server code (`src/lib/db.ts` imports `server-only`). RLS is enabled on every table with no public policies.
-- `/api/cron/*` requires `Authorization: Bearer $CRON_SECRET`. Everything else requires the owner session cookie (`src/middleware.ts`).
+- `/api/cron/*` requires `Authorization: Bearer <cron_secret>` (generated, stored in `app_secrets`). Everything else requires the owner session cookie (`src/middleware.ts`). Passcode is scrypt-hashed.
 
 ## Stack & layout
-Next.js 15 (App Router, TS) · Tailwind v4 · Supabase Postgres · Vercel · GitHub Actions + cron-job.org schedulers · Vitest.
+Next.js 15 (App Router, TS) · Tailwind v4 · Supabase Postgres (via Vercel integration) · Vercel · Supabase pg_cron scheduler · Vitest.
+The owner should never have to copy keys or run SQL: `src/lib/setup.ts` creates tables, secrets and the schedule. Keep it that way — schema changes go in `src/lib/schema.ts` and must be idempotent.
 - `src/lib/sources.ts` source registry (RSS) · `rss.ts` parser/fetch with retries · `classify.ts` entities/labels/confirmation · `dedupe.ts` story clustering · `score.ts` editorial score · `ingest.ts` pipeline · `queries.ts` dashboard reads
-- `src/components/` Newsroom, StoryCard, Ticker · `supabase/migrations/` schema · `tests/` unit tests + fixtures
+- `src/components/` Newsroom, StoryCard, Ticker · `schema.ts` + `setup.ts` self-setup · `tests/` unit tests + fixtures
 - Commands: `npm run dev`, `npm test`, `npm run build`, `npm run lint`
 
 ## Working agreement

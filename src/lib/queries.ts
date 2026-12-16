@@ -2,6 +2,7 @@ import "server-only";
 import { db, dbConfigured } from "./db";
 import { SAMPLE_STORIES } from "./sample";
 import { SOURCES } from "./sources";
+import { ensureSetup } from "./setup";
 import type { SourceRow, StoryRow } from "./types";
 
 export type DashboardData = {
@@ -20,6 +21,7 @@ export async function getDashboardData(): Promise<DashboardData> {
     };
   }
   try {
+    await ensureSetup();
     const sb = db();
     const since = new Date(Date.now() - 72 * 3600e3).toISOString();
     const [stories, sources, run] = await Promise.all([
