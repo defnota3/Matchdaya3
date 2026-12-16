@@ -13,6 +13,7 @@ export type DashboardData = {
   stories: StoryRow[];
   images: Record<string, EntityImage>;
   sources: SourceRow[];
+  scheduler?: { ok: boolean; error?: string; every?: string } | null;
   lastRun: { started_at: string; finished_at: string | null; new_stories: number | null; sources_failed: number | null } | null;
 };
 
@@ -27,16 +28,17 @@ export async function getDashboardData(): Promise<DashboardData> {
     await ensureSetup();
     const sb = db();
     const since = new Date(Date.now() - 72 * 3600e3).toISOString();
-    const [stories, sources, run] = await Promise.all([
+    const [stories, sources, run, sched] = await Promise.all([
       sb.from("stories").select("*, articles(id, story_id, source_id, url, title, published_at, fetched_at, sources(name, tier))")
         .in("status", ["active", "saved", "in_production"]).gte("last_updated_at", since).order("score", { ascending: false }).limit(300),
       sb.from("sources").select("*").order("tier"),
       sb.from("ingest_runs").select("started_at, finished_at, new_stories, sources_failed").order("id", { ascending: false }).limit(1).maybeSingle(),
+      sb.from("settings").select("value").eq("key", "scheduler").maybeSingle(),
     ]);
     if (stories.error) throw stories.error;
     const list = (stories.data ?? []) as StoryRow[];
     const images = await getEntityImages(list.flatMap((s) => [...s.people, ...s.clubs])).catch(() => ({}));
-    return { mode: "live", images, stories: list, sources: (sources.data ?? []) as SourceRow[], lastRun: run.data };
+    return { mode: "live", images, stories: list, sources: (sources.data ?? []) as SourceRow[], lastRun: run.data, scheduler: sched.data?.value ?? null };
   } catch (e) {
     return { mode: "error", images: {}, error: e instanceof Error ? e.message : String(e), stories: [], sources: [], lastRun: null };
   }

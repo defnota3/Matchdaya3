@@ -39,6 +39,13 @@ export function Newsroom({ data, overnightFrom }: { data: DashboardData; overnig
   const [league, setLeague] = useState<string | null>(null);
   const [q, setQ] = useState("");
   const [focus, setFocus] = useState<string | null>(null);
+  const [fetching, setFetching] = useState<string | null>(null);
+  async function fetchNow() {
+    setFetching("Fetching news… (up to a minute)");
+    const r = await fetch("/api/ingest-now", { method: "POST" }).then((x) => x.json()).catch(() => ({ ok: false, error: "network error" }));
+    setFetching(r.ok ? `Done: ${r.newArticles} new articles, ${r.newStories} new stories, ${r.sourcesOk} sources OK${r.sourcesFailed?.length ? `, ${r.sourcesFailed.length} failing` : ""}.` : `Failed: ${r.error}`);
+    router.refresh();
+  }
   useEffect(() => setStories(data.stories), [data.stories]);
   useEffect(() => { const t = setInterval(() => router.refresh(), 120_000); return () => clearInterval(t); }, [router]);
 
@@ -85,8 +92,12 @@ export function Newsroom({ data, overnightFrom }: { data: DashboardData; overnig
         <div className="flex items-center gap-4 text-xs text-muted">
           <span className="flex items-center gap-1.5"><span className={`h-2 w-2 rounded-full ${stale ? "bg-live" : "bg-ok pulse-dot"}`} />{stale ? "Stale" : "Live"} · refreshed {ago(lastSuccess)}</span>
           <span>{okSources}/{data.sources.length} sources OK</span>
+          {data.mode === "live" && <button onClick={fetchNow} disabled={!!fetching && fetching.startsWith("Fetching")} className="rounded-md px-2.5 py-1 font-semibold text-text ring-1 ring-line hover:ring-accent disabled:opacity-50">↻ Fetch news now</button>}
         </div>
       </header>
+      {fetching && <div className="border-t border-line bg-panel px-4 py-1.5 text-xs md:px-6">{fetching}</div>}
+      {data.mode === "live" && data.scheduler && !data.scheduler.ok && <div className="bg-live/15 px-4 py-1.5 text-xs text-live md:px-6">Automatic updates not scheduled: {data.scheduler.error}</div>}
+      {data.mode === "live" && data.scheduler?.ok && !data.lastRun && <div className="bg-panel px-4 py-1.5 text-xs text-muted md:px-6">Automatic updates are scheduled every {data.scheduler.every}. First pull pending — or press “Fetch news now”.</div>}
       <Ticker stories={byTime.filter((s) => s.score >= 50).concat(byTime.filter((s) => s.score < 50)).slice(0, 20)} onOpen={openStory} />
       <Scoreboard sample={data.mode !== "live"} />
 

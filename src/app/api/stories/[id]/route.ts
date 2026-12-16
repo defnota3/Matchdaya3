@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { isOwner } from "@/lib/auth";
 
 const Body = z.object({
   status: z.enum(["active", "saved", "dismissed", "archived", "in_production"]).optional(),
@@ -8,6 +9,7 @@ const Body = z.object({
 });
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  if (!(await isOwner())) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const { id } = await params;
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "invalid body" }, { status: 400 });
