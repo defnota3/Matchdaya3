@@ -34,6 +34,7 @@ export type Classification = {
   competitions: string[];
   clubs: string[];
   people: string[];
+  speakers: string[]; // people quoted / speaking in the headline
   confirmation: Confirmation;
   category: Category;
   labels: string[];
@@ -79,5 +80,23 @@ export function classify(title: string, summary: string, source: Pick<Source, "t
   else if (has(t, W.debate) || has(t, W.speculation)) category = "opinion_debate";
   else category = "match_reaction";
 
-  return { competitions, clubs, people, confirmation, category, labels: [...new Set(labels)] };
+  return { competitions, clubs, people, speakers: findSpeakers(title, people), confirmation, category, labels: [...new Set(labels)] };
+}
+
+const SPEECH = /\b(says|said|admits|claims|insists|reveals|warns|slams|blasts|hits back|responds|tells|explains|vows|urges|praises|criticises|criticizes|questions|jokes|believes)\b/i;
+
+/** People who are speaking in a headline: "X says…", "X: '…'", "'…' – X". */
+export function findSpeakers(title: string, people: string[]): string[] {
+  const t = title.toLowerCase();
+  return people.filter((name) => {
+    const p = PRIORITY_PEOPLE.find((x) => x.name === name);
+    const forms = [name.toLowerCase(), ...(p?.aliases ?? [])];
+    return forms.some((f) => {
+      const i = t.indexOf(f);
+      if (i < 0) return false;
+      const after = title.slice(i + f.length, i + f.length + 25);
+      const before = title.slice(Math.max(0, i - 4), i);
+      return SPEECH.test(after.split(/\s+/).slice(0, 3).join(" ")) || /^\s*:/.test(after) || /[\u2013\u2014-]\s*$/.test(before);
+    });
+  });
 }

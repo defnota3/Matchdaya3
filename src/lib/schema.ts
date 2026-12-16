@@ -126,6 +126,16 @@ create table if not exists matches (
 create index if not exists matches_date_idx on matches (utc_date);
 alter table matches enable row level security;
 
+-- Headshots / crests from Wikipedia (free, attributed), cached
+create table if not exists entity_images (
+  name text primary key,
+  image_url text,
+  page_url text,
+  fetched_at timestamptz not null default now()
+);
+alter table entity_images enable row level security;
+alter table stories add column if not exists speakers text[] not null default '{}';
+
 -- Tell Supabase's API layer about new tables.
 notify pgrst, 'reload schema';
 `;

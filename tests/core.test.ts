@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 vi.mock("server-only", () => ({}));
+vi.mock("@supabase/supabase-js", () => ({ createClient: () => ({}) }));
 import { parseFeed } from "../src/lib/rss";
 import { classify } from "../src/lib/classify";
 import { findMatch } from "../src/lib/dedupe";
@@ -88,5 +89,21 @@ describe("scores", () => {
     const r = toRow({ id: 1, utcDate: "2026-12-16T20:00:00Z", status: "IN_PLAY", minute: 63, competition: { code: "PL", name: "Premier League" },
       homeTeam: { name: "Arsenal FC", shortName: "Arsenal", crest: "x.png" }, awayTeam: { name: "Chelsea FC" }, score: { fullTime: { home: 2, away: 1 } } });
     expect(r).toMatchObject({ home: "Arsenal", away: "Chelsea FC", home_score: 2, away_score: 1, minute: 63, competition_code: "PL" });
+  });
+});
+
+import { findSpeakers } from "../src/lib/classify";
+import { parseWikiSearch } from "../src/lib/images";
+describe("photos & speakers", () => {
+  it("finds who is speaking in a headline", () => {
+    expect(findSpeakers("Haaland says City can still win the league", ["Erling Haaland"])).toEqual(["Erling Haaland"]);
+    expect(findSpeakers("Bellingham: 'We were not good enough'", ["Jude Bellingham"])).toEqual(["Jude Bellingham"]);
+    expect(findSpeakers("'I'm staying' – Salah", ["Mohamed Salah"])).toEqual(["Mohamed Salah"]);
+    expect(findSpeakers("Arteta praises Saka after win", ["Bukayo Saka"])).toEqual([]);
+  });
+  it("reads a Wikipedia search result", () => {
+    expect(parseWikiSearch({ query: { pages: { "1": { index: 1, title: "Bukayo Saka", thumbnail: { source: "https://upload.wikimedia.org/x.jpg" } } } } }))
+      .toEqual({ image_url: "https://upload.wikimedia.org/x.jpg", page_url: "https://en.wikipedia.org/wiki/Bukayo_Saka" });
+    expect(parseWikiSearch({})).toEqual({ image_url: null, page_url: null });
   });
 });

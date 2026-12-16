@@ -68,7 +68,17 @@ export function Newsroom({ data, overnightFrom }: { data: DashboardData; overnig
 
   return (
     <div className="min-h-screen">
-      {data.mode === "sample" && <div className="bg-warn px-4 py-1.5 text-center text-xs font-bold uppercase tracking-wider text-ink">Sample data — database not connected. Nothing below is real news.</div>}
+      {data.mode === "sample" && (
+        <div className="bg-warn px-4 py-1.5 text-center text-xs text-ink">
+          <b className="uppercase tracking-wider">Sample data — database not connected. Nothing below is real news.</b>
+          {data.diagnostics && <span className="block">
+            Found settings: {data.diagnostics.found.join(", ") || "none"}
+            {data.diagnostics.missingUrl && " · missing: Supabase URL"}{data.diagnostics.missingKey && " · missing: Supabase secret key"}
+            {data.diagnostics.otherNames.length > 0 && ` · other: ${data.diagnostics.otherNames.join(", ")}`}
+            {!data.diagnostics.found.length && " — connect Supabase in Vercel → Storage, then Redeploy."}
+          </span>}
+        </div>
+      )}
       {data.mode === "error" && <div className="bg-live px-4 py-1.5 text-center text-xs font-bold text-white">Live data unavailable: {data.error}</div>}
       <header className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-6">
         <div className="font-display text-2xl font-extrabold tracking-tight">MATCHDAY <span className="text-accent">A3</span> <span className="ml-1 text-base font-semibold text-muted">NEWSROOM</span></div>
@@ -96,13 +106,13 @@ export function Newsroom({ data, overnightFrom }: { data: DashboardData; overnig
         <div className="min-w-0 space-y-8">
           <section>
             <SectionTitle n="01" hint="Balanced lineup: debate + reaction + one more">Record today</SectionTitle>
-            {picks.length ? <div className="grid gap-3 xl:grid-cols-3">{picks.map((s) => <StoryCard key={s.id} story={s} onStatus={onStatus} />)}</div>
+            {picks.length ? <div className="grid gap-3 xl:grid-cols-3">{picks.map((s) => <StoryCard key={s.id} story={s} images={data.images} onStatus={onStatus} />)}</div>
               : <p className="text-sm text-muted">No story has scored 55+ yet. Check the feeds below.</p>}
           </section>
 
           <section>
             <SectionTitle n="02" hint={`Since ${fmtPT(overnightFrom, { weekday: "short", hour: "numeric" })}`}>Overnight</SectionTitle>
-            {overnight.length ? <div className="space-y-2">{overnight.slice(0, 6).map((s) => <StoryCard key={s.id} story={s} onStatus={onStatus} compact />)}</div>
+            {overnight.length ? <div className="space-y-2">{overnight.slice(0, 6).map((s) => <StoryCard key={s.id} story={s} images={data.images} onStatus={onStatus} compact />)}</div>
               : <p className="text-sm text-muted">Nothing new since 10pm PT.</p>}
             {overnight.length > 6 && <p className="mt-2 text-xs text-muted">+{overnight.length - 6} more in the feed below.</p>}
           </section>
@@ -124,7 +134,7 @@ export function Newsroom({ data, overnightFrom }: { data: DashboardData; overnig
               ))}
             </div>
             <div className="space-y-2">
-              {feed.length ? feed.slice(0, 60).map((s) => <StoryCard key={s.id} story={s} onStatus={onStatus} compact defaultOpen={focus === s.id} />) : <p className="text-sm text-muted">No stories match.</p>}
+              {feed.length ? feed.slice(0, 60).map((s) => <StoryCard key={s.id} story={s} images={data.images} onStatus={onStatus} compact defaultOpen={focus === s.id} />) : <p className="text-sm text-muted">No stories match.</p>}
             </div>
           </section>
         </div>

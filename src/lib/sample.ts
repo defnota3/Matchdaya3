@@ -13,7 +13,7 @@ function s(headline: string, category: Category, confirmation: Confirmation, com
     id: `sample-${++i}`, headline: `[Sample] ${headline}`, summary: "Sample summary text. Connect the database to see real stories from live sources.", image_url: null,
     competitions: comps, clubs, people, labels, category, confirmation, first_seen_at: h(ageH), last_updated_at: h(Math.min(ageH, 0.5)),
     outlet_count: outlets, article_count: outlets + 1, best_tier: 1, score: r.total, score_tier: r.tier, score_detail: r, trend: r.trend, urgency: r.urgency,
-    editorial_override: false, status: "active", is_sample: true,
+    editorial_override: false, status: "active", is_sample: true, speakers: [],
     articles: [{ id: `a${i}`, story_id: `sample-${i}`, source_id: "sample", url: "#", title: "Sample source", published_at: h(ageH), fetched_at: h(ageH), sources: { name: "Sample Outlet", tier: 1 } }],
   };
 }

@@ -6,6 +6,7 @@ import { classify } from "./classify";
 import { findMatch } from "./dedupe";
 import { scoreStory } from "./score";
 import { CLUBS } from "./taxonomy";
+import { ensureEntityImages } from "./images";
 import type { StoryRow } from "./types";
 
 const MAX_ITEM_AGE_H = 72;
@@ -69,6 +70,7 @@ export async function runIngest(): Promise<IngestReport> {
       story.competitions = uniq([...story.competitions, ...c.competitions]);
       story.clubs = uniq([...story.clubs, ...c.clubs]);
       story.people = uniq([...story.people, ...c.people]);
+      story.speakers = uniq([...(story.speakers ?? []), ...c.speakers]);
       story.labels = uniq([...story.labels, ...c.labels]);
       story.article_count += 1;
       story.last_updated_at = new Date().toISOString();
@@ -79,7 +81,7 @@ export async function runIngest(): Promise<IngestReport> {
     } else {
       const { data: created, error } = await sb.from("stories").insert({
         headline: it.title, summary: it.summary, image_url: it.imageUrl, competitions: c.competitions, clubs: c.clubs,
-        people: c.people, labels: c.labels, category: c.category, confirmation: c.confirmation, best_tier: src.tier,
+        people: c.people, speakers: c.speakers, labels: c.labels, category: c.category, confirmation: c.confirmation, best_tier: src.tier,
         first_seen_at: it.publishedAt ?? new Date().toISOString(), last_updated_at: new Date().toISOString(),
       }).select("*").single();
       if (error || !created) continue;
@@ -105,11 +107,14 @@ export async function runIngest(): Promise<IngestReport> {
       labels: s.labels, category: s.category, confirmation: s.confirmation, override: s.editorial_override,
     });
     await sb.from("stories").update({
-      headline: s.headline, summary: s.summary, image_url: s.image_url, competitions: s.competitions, clubs: s.clubs, people: s.people,
+      headline: s.headline, summary: s.summary, image_url: s.image_url, competitions: s.competitions, clubs: s.clubs, people: s.people, speakers: s.speakers ?? [],
       labels: s.labels, confirmation: s.confirmation, best_tier: s.best_tier, outlet_count: s.outlet_count, article_count: s.article_count,
       last_updated_at: s.last_updated_at, score: r.total, score_tier: r.tier, score_detail: r, trend: r.trend, urgency: r.urgency,
     }).eq("id", s.id);
   }
+
+  // Headshots / crests for anyone new (best effort, never fails the run)
+  await ensureEntityImages([...touched.values()].flatMap((s) => [...s.people, ...s.clubs])).catch(() => {});
 
   const report: IngestReport = {
     sourcesOk: results.filter((r) => !r.error).length,

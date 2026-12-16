@@ -9,6 +9,7 @@ export type StoryRow = {
   competitions: string[];
   clubs: string[];
   people: string[];
+  speakers?: string[];
   labels: string[];
   category: Category;
   confirmation: Confirmation;

@@ -27,6 +27,7 @@ Legend: [x] done & tested · [~] built, needs production test · [ ] to do
 - [x] Mobile + desktop layout checked
 - [ ] **Owner setup:** GitHub repo, Vercel import + Supabase integration, choose passcode (see README)
 - [ ] Verify each feed in Source health; fix any failing URLs
+- [~] Article photos + people headshots/club crests (Wikipedia) + speaker detection — needs production to verify images load
 - [~] Live scores strip + fixtures in PT (football-data.org; refresh every 60s while open, every 10 min otherwise) — needs owner's free key to verify
 - [ ] Paid add-on for UEL/UECL/Saudi/MLS/Libertadores/AFCON scores (needs approval)
 

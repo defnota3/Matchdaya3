@@ -5,10 +5,21 @@ import { CATEGORY_LABELS } from "@/lib/classify";
 import { WEIGHTS } from "@/lib/score";
 import { ago, fmtPT } from "@/lib/time";
 import { CompBadge, ConfBadge, ScorePill, Trend } from "./ui";
+import type { EntityImage } from "@/lib/images";
+
+/* eslint-disable @next/next/no-img-element -- remote publisher / Wikimedia images */
+function Avatar({ name, img, size = 28 }: { name: string; img?: EntityImage; size?: number }) {
+  const initials = name.split(" ").map((w) => w[0]).slice(0, 2).join("");
+  return img?.image_url
+    ? <img src={img.image_url} alt={name} title={name} width={size} height={size} className="shrink-0 rounded-full bg-panel-2 object-cover object-top ring-2 ring-panel" style={{ width: size, height: size }} loading="lazy" />
+    : <span title={name} className="grid shrink-0 place-items-center rounded-full bg-panel-2 text-[10px] font-bold text-muted ring-2 ring-panel" style={{ width: size, height: size }}>{initials}</span>;
+}
 
 const PART_LABELS: Record<keyof typeof WEIGHTS, string> = { viral: "Viral potential (est.)", debate: "Debate potential", timeliness: "Timeliness", significance: "Significance", audience: "Audience relevance" };
 
-export function StoryCard({ story, onStatus, defaultOpen = false, compact = false }: { story: StoryRow; onStatus?: (id: string, patch: Record<string, unknown>) => void; defaultOpen?: boolean; compact?: boolean }) {
+export function StoryCard({ story, images = {}, onStatus, defaultOpen = false, compact = false }: { story: StoryRow; images?: Record<string, EntityImage>; onStatus?: (id: string, patch: Record<string, unknown>) => void; defaultOpen?: boolean; compact?: boolean }) {
+  const speakers = story.speakers ?? [];
+  const faces = [...speakers, ...story.people.filter((p) => !speakers.includes(p))];
   const [open, setOpen] = useState(defaultOpen);
   const d = story.score_detail ?? {};
   const urgent = story.urgency === "Record now";
@@ -24,15 +35,24 @@ export function StoryCard({ story, onStatus, defaultOpen = false, compact = fals
             <Trend t={story.trend} />
           </div>
           <h3 className={`font-semibold leading-snug ${compact ? "text-sm" : "text-[15px]"}`}>{story.headline}</h3>
+          {faces.length > 0 && (
+            <div className="mt-1.5 flex items-center gap-2">
+              <div className="flex -space-x-2">{faces.slice(0, 4).map((p) => <Avatar key={p} name={p} img={images[p]} />)}</div>
+              <span className="truncate text-xs">
+                {speakers.length > 0 && <><span className="text-accent">🎙 {speakers.join(", ")}</span>{faces.length > speakers.length && " · "}</>}
+                <span className="text-muted">{faces.filter((p) => !speakers.includes(p)).join(", ")}</span>
+              </span>
+            </div>
+          )}
           <div className="mt-1 text-xs text-muted">
             {story.outlet_count} outlet{story.outlet_count === 1 ? "" : "s"} · first seen {ago(story.first_seen_at)} · updated {ago(story.last_updated_at)}
           </div>
         </div>
+        {story.image_url && !open && <img src={story.image_url} alt="" className="hidden h-16 w-24 shrink-0 rounded-md object-cover sm:block" loading="lazy" />}
         <span className="mt-1 text-muted transition-transform group-aria-expanded:rotate-180" aria-hidden>{open ? "−" : "+"}</span>
       </button>
       {open && (
         <div className="space-y-4 border-t border-line p-3 text-sm">
-          {/* eslint-disable-next-line @next/next/no-img-element -- remote publisher images, no optimisation proxy */}
           {story.image_url && <img src={story.image_url} alt="" className="max-h-56 w-full rounded-md object-cover" loading="lazy" />}
           {story.summary && <p className="text-text/90">{story.summary}</p>}
           <div className="grid gap-4 sm:grid-cols-2">
@@ -52,11 +72,18 @@ export function StoryCard({ story, onStatus, defaultOpen = false, compact = fals
               <p className="pt-1 text-[11px] text-muted">Viral potential is estimated from news coverage. Social engagement data is not connected yet.</p>
             </div>
           </div>
-          {(story.people.length > 0 || story.clubs.length > 0) && (
+          {(faces.length > 0 || story.clubs.length > 0) && (
             <div className="flex flex-wrap gap-1.5">
-              {[...story.people, ...story.clubs].map((e) => <span key={e} className="rounded-full bg-panel-2 px-2 py-0.5 text-xs ring-1 ring-line">{e}</span>)}
+              {[...faces, ...story.clubs].map((e) => (
+                <a key={e} href={images[e]?.page_url ?? undefined} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 rounded-full bg-panel-2 py-0.5 pl-0.5 pr-2.5 text-xs ring-1 ring-line hover:ring-accent">
+                  <Avatar name={e} img={images[e]} size={22} />{e}{speakers.includes(e) && <span className="text-accent">· speaking</span>}
+                </a>
+              ))}
               {story.labels.map((l) => <span key={l} className="rounded-full px-2 py-0.5 text-xs text-muted ring-1 ring-line">{l}</span>)}
             </div>
+          )}
+          {Object.keys(images).some((k) => [...faces, ...story.clubs].includes(k) && images[k].image_url) && (
+            <p className="text-[11px] text-muted">Photos: Wikipedia / Wikimedia Commons (tap a name for source &amp; licence). Article photo: publisher feed.</p>
           )}
           <div>
             <h4 className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted">Sources ({story.articles?.length ?? 0})</h4>

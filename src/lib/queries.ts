@@ -1,14 +1,17 @@
 import "server-only";
-import { db, dbConfigured } from "./db";
+import { db, dbConfigured, dbDiagnostics } from "./db";
 import { SAMPLE_STORIES } from "./sample";
 import { SOURCES } from "./sources";
 import { ensureSetup } from "./setup";
+import { getEntityImages, type EntityImage } from "./images";
 import type { SourceRow, StoryRow } from "./types";
 
 export type DashboardData = {
   mode: "live" | "sample" | "error";
   error?: string;
+  diagnostics?: ReturnType<typeof dbDiagnostics>;
   stories: StoryRow[];
+  images: Record<string, EntityImage>;
   sources: SourceRow[];
   lastRun: { started_at: string; finished_at: string | null; new_stories: number | null; sources_failed: number | null } | null;
 };
@@ -16,7 +19,7 @@ export type DashboardData = {
 export async function getDashboardData(): Promise<DashboardData> {
   if (!dbConfigured()) {
     return {
-      mode: "sample", stories: SAMPLE_STORIES, lastRun: null,
+      mode: "sample", stories: SAMPLE_STORIES, images: {}, lastRun: null, diagnostics: dbDiagnostics(),
       sources: SOURCES.map((s) => ({ ...s, enabled: true, last_attempt_at: null, last_success_at: null, last_error: "Database not configured", consecutive_failures: 0, last_item_count: null })),
     };
   }
@@ -31,8 +34,10 @@ export async function getDashboardData(): Promise<DashboardData> {
       sb.from("ingest_runs").select("started_at, finished_at, new_stories, sources_failed").order("id", { ascending: false }).limit(1).maybeSingle(),
     ]);
     if (stories.error) throw stories.error;
-    return { mode: "live", stories: (stories.data ?? []) as StoryRow[], sources: (sources.data ?? []) as SourceRow[], lastRun: run.data };
+    const list = (stories.data ?? []) as StoryRow[];
+    const images = await getEntityImages(list.flatMap((s) => [...s.people, ...s.clubs])).catch(() => ({}));
+    return { mode: "live", images, stories: list, sources: (sources.data ?? []) as SourceRow[], lastRun: run.data };
   } catch (e) {
-    return { mode: "error", error: e instanceof Error ? e.message : String(e), stories: [], sources: [], lastRun: null };
+    return { mode: "error", images: {}, error: e instanceof Error ? e.message : String(e), stories: [], sources: [], lastRun: null };
   }
 }

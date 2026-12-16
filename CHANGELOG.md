@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-16 — Photos, speakers, setup diagnostics
+- Story cards show the article photo plus headshots/crests (Wikipedia/Wikimedia, cached monthly, linked to source & licence).
+- Detects who is speaking in a headline ("X says…", "X: '…'", "'…' – X") and highlights them.
+- Sample-data banner now lists which database settings were found/missing; accepts all Supabase key names.
+
 ## 2026-12-16 — Live scores
 - Scores strip under the ticker: live matches first (minute, HT), results, upcoming kickoffs in PT, competition filters, stale warning.
 - football-data.org free tier: EPL, La Liga, Serie A, Bundesliga, Ligue 1, UCL, World Cup, Euros, Championship, Eredivisie, Primeira Liga, Brasileirão.
