@@ -12,6 +12,7 @@ export type DashboardData = {
   diagnostics?: ReturnType<typeof dbDiagnostics>;
   stories: StoryRow[];
   images: Record<string, EntityImage>;
+  translationOn?: boolean;
   sources: SourceRow[];
   scheduler?: { ok: boolean; error?: string; every?: string } | null;
   lastRun: { started_at: string; finished_at: string | null; new_stories: number | null; sources_failed: number | null } | null;
@@ -38,7 +39,7 @@ export async function getDashboardData(): Promise<DashboardData> {
     if (stories.error) throw stories.error;
     const list = (stories.data ?? []) as StoryRow[];
     const images = await getEntityImages(list.flatMap((s) => [...s.people, ...s.clubs])).catch(() => ({}));
-    return { mode: "live", images, stories: list, sources: (sources.data ?? []) as SourceRow[], lastRun: run.data, scheduler: sched.data?.value ?? null };
+    return { mode: "live", images, stories: list, sources: (sources.data ?? []) as SourceRow[], translationOn: Boolean(process.env.DEEPL_API_KEY), lastRun: run.data, scheduler: sched.data?.value ?? null };
   } catch (e) {
     return { mode: "error", images: {}, error: e instanceof Error ? e.message : String(e), stories: [], sources: [], lastRun: null };
   }

@@ -7,7 +7,7 @@ import { findMatch } from "./dedupe";
 import { scoreStory } from "./score";
 import { CLUBS } from "./taxonomy";
 import { ensureEntityImages } from "./images";
-import { toEnglish } from "./translate";
+import { backfillTranslations, toEnglish } from "./translate";
 import type { StoryRow } from "./types";
 
 const MAX_ITEM_AGE_H = 72;
@@ -126,6 +126,9 @@ export async function runIngest(): Promise<IngestReport> {
       last_updated_at: s.last_updated_at, score: r.total, score_tier: r.tier, score_detail: r, trend: r.trend, urgency: r.urgency,
     }).eq("id", s.id);
   }
+
+  // Translate anything still in its original language
+  await backfillTranslations().catch(() => 0);
 
   // Headshots / crests for anyone new (best effort, never fails the run)
   await ensureEntityImages([...touched.values()].flatMap((s) => [...s.people, ...s.clubs])).catch(() => {});

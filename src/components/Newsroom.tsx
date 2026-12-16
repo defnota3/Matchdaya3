@@ -9,6 +9,9 @@ import { StoryCard } from "./StoryCard";
 import { Ticker } from "./Ticker";
 import { Scoreboard } from "./Scoreboard";
 import { SectionTitle } from "./ui";
+import { SOURCES } from "@/lib/sources";
+
+const NON_EN = new Set(SOURCES.filter((s) => s.language !== "en").map((s) => s.id));
 
 const TABS: { id: string; label: string; match: (s: StoryRow) => boolean }[] = [
   { id: "debates", label: "Opinions & Debates", match: (s) => s.category === "opinion_debate" || s.labels.includes("Debate worthy") },
@@ -46,10 +49,14 @@ export function Newsroom({ data, overnightFrom }: { data: DashboardData; overnig
     setFetching(r.ok ? `Done: ${r.newArticles} new articles, ${r.newStories} new stories, ${r.sourcesOk} sources OK${r.sourcesFailed?.length ? `, ${r.sourcesFailed.length} failing` : ""}.` : `Failed: ${r.error}`);
     router.refresh();
   }
+  const [showOriginal, setShowOriginal] = useState(false);
   useEffect(() => setStories(data.stories), [data.stories]);
+  // English only: hide stories whose sources are all non-English and that aren't translated yet.
+  const untranslated = (s: StoryRow) => !s.headline_original && (s.original_language ? s.original_language !== "en" : (s.articles ?? []).length > 0 && (s.articles ?? []).every((a) => NON_EN.has(a.source_id)));
   useEffect(() => { const t = setInterval(() => router.refresh(), 120_000); return () => clearInterval(t); }, [router]);
 
-  const visible = stories.filter((s) => s.status !== "dismissed" && s.status !== "archived");
+  const waiting = stories.filter(untranslated).length;
+  const visible = stories.filter((s) => s.status !== "dismissed" && s.status !== "archived" && (showOriginal || !untranslated(s)));
   const picks = useMemo(() => lineup(visible), [visible]);
   const overnight = visible.filter((s) => s.first_seen_at >= overnightFrom).sort((a, b) => b.score - a.score);
   const trending = visible.filter((s) => s.trend === "rising").sort((a, b) => b.score - a.score).slice(0, 8);
@@ -95,6 +102,14 @@ export function Newsroom({ data, overnightFrom }: { data: DashboardData; overnig
           {data.mode === "live" && <button onClick={fetchNow} disabled={!!fetching && fetching.startsWith("Fetching")} className="rounded-md px-2.5 py-1 font-semibold text-text ring-1 ring-line hover:ring-accent disabled:opacity-50">↻ Fetch news now</button>}
         </div>
       </header>
+      {waiting > 0 && data.mode === "live" && (
+        <div className="flex flex-wrap items-center gap-2 border-t border-line bg-panel px-4 py-1.5 text-xs md:px-6">
+          <span>{waiting} non-English {waiting === 1 ? "story is" : "stories are"} hidden until translated.</span>
+          {!data.translationOn && <span className="text-warn">Translation is off: add DEEPL_API_KEY in Vercel, then Redeploy.</span>}
+          {data.translationOn && <span className="text-muted">Translating automatically — press “Fetch news now” to speed it up.</span>}
+          <button onClick={() => setShowOriginal(!showOriginal)} className="ml-auto underline">{showOriginal ? "Hide them" : "Show originals anyway"}</button>
+        </div>
+      )}
       {fetching && <div className="border-t border-line bg-panel px-4 py-1.5 text-xs md:px-6">{fetching}</div>}
       {data.mode === "live" && data.scheduler && !data.scheduler.ok && <div className="bg-live/15 px-4 py-1.5 text-xs text-live md:px-6">Automatic updates not scheduled: {data.scheduler.error}</div>}
       {data.mode === "live" && data.scheduler?.ok && !data.lastRun && <div className="bg-panel px-4 py-1.5 text-xs text-muted md:px-6">Automatic updates are scheduled every {data.scheduler.every}. First pull pending — or press “Fetch news now”.</div>}
