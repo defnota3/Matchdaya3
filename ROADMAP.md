@@ -27,7 +27,8 @@ Legend: [x] done & tested · [~] built, needs production test · [ ] to do
 - [x] Mobile + desktop layout checked
 - [ ] **Owner setup:** GitHub repo, Vercel import + Supabase integration, choose passcode (see README)
 - [ ] Verify each feed in Source health; fix any failing URLs
-- [ ] Live scores in ticker + Upcoming matches in PT (football-data.org free key)
+- [~] Live scores strip + fixtures in PT (football-data.org; refresh every 60s while open, every 10 min otherwise) — needs owner's free key to verify
+- [ ] Paid add-on for UEL/UECL/Saudi/MLS/Libertadores/AFCON scores (needs approval)
 
 ## Phase 2 — Editorial intelligence
 - [ ] AI analysis for stories scoring ≥60: why it matters, why people are talking, debate angles, translation (cached per story version)

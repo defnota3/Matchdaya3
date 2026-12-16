@@ -12,6 +12,8 @@ See **ROADMAP.md** for progress, **EDITORIAL.md** for the scoring model, **SOURC
    Vercel creates the Supabase account/database and fills in every setting automatically.
 3. **Open your site** and choose your passcode. Do this right after deploying — the first person to open the site sets the passcode.
 
+**Optional — live scores (2 min):** register free at football-data.org, copy the API token from the email, and add it in Vercel → Settings → Environment Variables as `FOOTBALL_DATA_API_KEY`, then Redeploy.
+
 That's it. On first visit the app automatically:
 - creates its database tables (`src/lib/schema.ts`),
 - generates its own secret keys (stored in the database, never shown or typed),

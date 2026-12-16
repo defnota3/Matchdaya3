@@ -81,3 +81,12 @@ describe("overnightStart", () => {
     expect(overnightStart(new Date("2026-12-16T15:00:00Z")).toISOString()).toBe("2026-12-16T06:00:00.000Z");
   });
 });
+
+import { toRow } from "../src/lib/scores";
+describe("scores", () => {
+  it("maps a football-data.org v4 match", () => {
+    const r = toRow({ id: 1, utcDate: "2026-12-16T20:00:00Z", status: "IN_PLAY", minute: 63, competition: { code: "PL", name: "Premier League" },
+      homeTeam: { name: "Arsenal FC", shortName: "Arsenal", crest: "x.png" }, awayTeam: { name: "Chelsea FC" }, score: { fullTime: { home: 2, away: 1 } } });
+    expect(r).toMatchObject({ home: "Arsenal", away: "Chelsea FC", home_score: 2, away_score: 1, minute: 63, competition_code: "PL" });
+  });
+});

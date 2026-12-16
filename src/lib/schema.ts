@@ -110,6 +110,22 @@ create table if not exists app_secrets (
 );
 alter table app_secrets enable row level security;
 
+-- Live scores / fixtures (football-data.org)
+create table if not exists matches (
+  id bigint primary key,
+  competition_code text not null,
+  competition_name text not null,
+  utc_date timestamptz not null,
+  status text not null,
+  minute int,
+  home text not null, away text not null,
+  home_crest text, away_crest text,
+  home_score int, away_score int,
+  updated_at timestamptz not null default now()
+);
+create index if not exists matches_date_idx on matches (utc_date);
+alter table matches enable row level security;
+
 -- Tell Supabase's API layer about new tables.
 notify pgrst, 'reload schema';
 `;

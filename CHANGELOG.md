@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-16 — Live scores
+- Scores strip under the ticker: live matches first (minute, HT), results, upcoming kickoffs in PT, competition filters, stale warning.
+- football-data.org free tier: EPL, La Liga, Serie A, Bundesliga, Ligue 1, UCL, World Cup, Euros, Championship, Eredivisie, Primeira Liga, Brasileirão.
+
 ## 2026-12-16 — Zero-config setup
 - App now sets itself up: creates tables, generates secrets, and schedules 10-minute news updates in Supabase (pg_cron).
 - First visit asks the owner to choose a passcode (hashed); no environment variables to enter by hand.

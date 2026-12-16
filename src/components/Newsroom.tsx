@@ -7,6 +7,7 @@ import { COMPETITIONS } from "@/lib/taxonomy";
 import { ago, fmtPT } from "@/lib/time";
 import { StoryCard } from "./StoryCard";
 import { Ticker } from "./Ticker";
+import { Scoreboard } from "./Scoreboard";
 import { SectionTitle } from "./ui";
 
 const TABS: { id: string; label: string; match: (s: StoryRow) => boolean }[] = [
@@ -77,6 +78,7 @@ export function Newsroom({ data, overnightFrom }: { data: DashboardData; overnig
         </div>
       </header>
       <Ticker stories={byTime.filter((s) => s.score >= 50).concat(byTime.filter((s) => s.score < 50)).slice(0, 20)} onOpen={openStory} />
+      <Scoreboard sample={data.mode !== "live"} />
 
       {/* Five-second status: answers the 5 questions at a glance */}
       <div className="grid grid-cols-2 gap-px bg-line md:grid-cols-4">

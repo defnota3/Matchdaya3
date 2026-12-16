@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { dbConfigured } from "@/lib/db";
 import { runIngest } from "@/lib/ingest";
 import { getSecrets } from "@/lib/setup";
+import { refreshScores, scoresConfigured } from "@/lib/scores";
 
 export const maxDuration = 60;
 export const dynamic = "force-dynamic";
@@ -15,7 +16,8 @@ export async function GET(req: Request) {
   if (!auth || !allowed.includes(auth)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   if (!dbConfigured()) return NextResponse.json({ error: "database not configured" }, { status: 503 });
   try {
-    return NextResponse.json({ ok: true, ...(await runIngest()) });
+    const scores = scoresConfigured() ? await refreshScores().then((n) => ({ matches: n }), (e) => ({ error: String(e) })) : "not configured";
+    return NextResponse.json({ ok: true, ...(await runIngest()), scores });
   } catch (e) {
     return NextResponse.json({ ok: false, error: e instanceof Error ? e.message : String(e) }, { status: 500 });
   }
